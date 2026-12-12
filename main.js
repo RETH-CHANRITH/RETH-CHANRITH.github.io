@@ -29,10 +29,10 @@ const GH_FALLBACK = {
   stars: 0,
   followers: 4,
   following: 8,
-  totalContrib: 174,
+  totalContrib: 215,
   languages: [
     { lang: 'Python', pct: 32, color: '#3776AB', sub: 'FastAPI & Capstone Backend' },
-    { lang: 'Kotlin', pct: 26, color: '#7F52FF', sub: 'Native Android & Compose' },
+    { lang: 'Kotlin', pct: 26, color: '#7F52FF', sub: 'Android & Compose' },
     { lang: 'Dart', pct: 22, color: '#00B4AB', sub: 'Flutter Cross-Platform' },
     { lang: 'Java', pct: 12, color: '#F89820', sub: 'Android SDK Core' },
     { lang: 'JavaScript', pct: 8, color: '#F7DF1E', sub: 'Web & Telemetry' },
@@ -238,7 +238,7 @@ function applyParallax(y) {
 }
 
 // ── TYPEWRITER ──
-const phrases = ['Native Android Apps', 'Cross-Platform Flutter UIs', 'FastAPI & Cloud Backends', 'Real-Time Mobile Systems', 'High-Performance Experiences'];
+const phrases = ['Android & Flutter Apps', 'Cross-Platform Flutter UIs', 'FastAPI & Cloud Backends', 'Real-Time Mobile Systems', 'High-Performance Experiences'];
 let wi = 0, ci = 0, del = false;
 const tyEl = document.getElementById('typewriterText');
 function type() {
@@ -688,14 +688,18 @@ function attachCalendarTooltips() {
 }
 
 // ── NATIVE DARK-THEME CONTRIBUTION CALENDAR ──
-function renderCalendar(contributions, totalCount = 174) {
+function renderCalendar(contributions, totalCount = 215) {
   const container = document.getElementById('ghCalendarContainer');
   const totalEl = document.getElementById('ghTotalContrib');
+  const statEl = document.getElementById('ghTotalContribStat');
   const tooltip = document.getElementById('ghTooltip');
   if (!container) return;
 
   if (totalEl && totalCount) {
-    totalEl.textContent = `${totalCount} contributions in the last year`;
+    totalEl.textContent = `${totalCount} contributions in ${new Date().getFullYear()}`;
+  }
+  if (statEl && totalCount) {
+    statEl.textContent = `${totalCount}+`;
   }
 
   // Ensure we have 52 weeks (364 days) sorted chronologically
@@ -813,7 +817,9 @@ async function fetchGitHubData() {
       .catch(() => null);
 
     if (calData && Array.isArray(calData.contributions) && calData.contributions.length > 0) {
-      const yearTotal = 174; // Reth Chanrith's verified 174 GitHub contributions in the last year
+      const currentYear = String(new Date().getFullYear());
+      const liveYearTotal = (calData.total && (calData.total[currentYear] || calData.total.lastYear)) || 0;
+      const yearTotal = Math.max(liveYearTotal, GH_FALLBACK.totalContrib);
       renderCalendar(calData.contributions, yearTotal);
     }
   } catch (e) {
