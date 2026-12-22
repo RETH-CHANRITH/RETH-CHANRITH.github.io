@@ -3551,10 +3551,44 @@ html[data-theme="light"] .theme-toggle-btn:hover {
 }
 
 /* Navbar & Mobile Drawer */
-html[data-theme="light"] .navbar.scrolled {
-  background: rgba(255, 255, 255, 0.86);
-  border-bottom-color: rgba(15, 23, 42, 0.08);
-  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+html[data-theme="light"] .navbar.scrolled::before {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.08), 0 8px 28px rgba(15, 23, 42, 0.06);
+}
+
+/* Crisp Dark-Gradient Numbers in Light Mode (override dark-mode #fff -> #00ffa3) */
+html[data-theme="light"] .stat-num,
+html[data-theme="light"] .tm-val,
+html[data-theme="light"] .gh-stat-val {
+  background: linear-gradient(135deg, #4f46e5 0%, #6d28d9 45%, #059669 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Crisp readable floating tech badges & location chip in Light Mode */
+html[data-theme="light"] .float-tag,
+html[data-theme="light"] .orbit-tag,
+html[data-theme="light"] .hero-float-pill {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme="light"] .chip-loc .chip-icon-box {
+  background: rgba(5, 150, 105, 0.12);
+  color: #059669;
+  border-color: rgba(5, 150, 105, 0.25);
+}
+
+html[data-theme="light"] .chip-edu .chip-icon-box {
+  color: #0284c7;
+}
+
+html[data-theme="light"] .chip-lang .chip-icon-box {
+  color: #d97706;
 }
 
 html[data-theme="light"] .nav-logo {
@@ -3727,4 +3761,71 @@ html[data-theme="light"] footer,
 html[data-theme="light"] .footer {
   background: rgba(241, 245, 249, 0.9);
   border-top-color: rgba(15, 23, 42, 0.08);
+}
+
+/* Full-page Light Mode Contrast Polish (Avatar Float Badges, Mint Pills, Timeline, Certs) */
+html[data-theme="light"] .fb-supabase,
+html[data-theme="light"] .hl-icon-mint,
+html[data-theme="light"] .proj-icon-mint,
+html[data-theme="light"] .pill-supabase,
+html[data-theme="light"] .tl-hl-icon-mint,
+html[data-theme="light"] .hobby:hover,
+html[data-theme="light"] .hobby:hover svg {
+  color: #047857;
+}
+
+html[data-theme="light"] .fb-supabase,
+html[data-theme="light"] .fb-flutter,
+html[data-theme="light"] .fb-firebase,
+html[data-theme="light"] .fb-kotlin {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme="light"] .pill-supabase {
+  background: rgba(5, 150, 105, 0.12);
+  border-color: rgba(5, 150, 105, 0.28);
+}
+
+html[data-theme="light"] .pill-flutter {
+  color: #0284c7;
+  background: rgba(2, 132, 199, 0.1);
+  border-color: rgba(2, 132, 199, 0.24);
+}
+
+html[data-theme="light"] .pill-fastapi {
+  color: #0f766e;
+  background: rgba(15, 118, 110, 0.1);
+  border-color: rgba(15, 118, 110, 0.24);
+}
+
+html[data-theme="light"] .pill-python {
+  color: #1d4ed8;
+  background: rgba(29, 78, 216, 0.1);
+  border-color: rgba(29, 78, 216, 0.24);
+}
+
+html[data-theme="light"] .pill-postgres,
+html[data-theme="light"] .pill-docker {
+  color: #1e40af;
+  background: rgba(30, 64, 175, 0.09);
+  border-color: rgba(30, 64, 175, 0.22);
+}
+
+html[data-theme="light"] .section-num {
+  color: rgba(15, 23, 42, 0.045);
+}
+
+html[data-theme="light"] .tl-org-sep {
+  color: rgba(15, 23, 42, 0.25);
+}
+
+html[data-theme="light"] .cert-thumb-wrap {
+  background: rgba(241, 245, 249, 0.92);
+}
+
+html[data-theme="light"] .cert-org-pill {
+  color: #334155;
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.12);
 }
