@@ -30,7 +30,19 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=44" />
+  <link rel="stylesheet" href="style.css?v=45" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('reth_portfolio_theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 
 <body>
@@ -78,6 +90,9 @@
           <li><a href="#education"  class="nav-link">Education</a></li>
           <li><a href="#contact"    class="nav-link">Contact</a></li>
         </ul>
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Switch to Light Mode" title="Switch to Light Mode" aria-pressed="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
         <a href="assets/Reth_Chanrith_CV.pdf?v=2" target="_blank" rel="noopener noreferrer" class="nav-cta" id="navCta" title="View & Download CV">
           <span class="nav-cta-dot"></span>
           <span>Resume / CV</span>
@@ -253,7 +268,7 @@
             I've developed several mobile projects, including a <strong>Gym Trainer Booking App</strong> with booking and payment features, <strong>KAMPUS</strong> — a campus social app with real-time communication and WebRTC video calling, and <strong>EZTalk</strong> — a mobile chat application.
           </p>
           <p>
-            I'm also the creator of <strong>JobMatch Cambodia</strong>, my Year 4 capstone project: a live full-stack, AI-assisted job aggregation and recommendation mobile app (<strong>Flutter for iOS &amp; Android + FastAPI + PostgreSQL on Render</strong>) that collects real vacancies across 8+ Cambodian job portals &amp; Telegram channels and matches candidates using semantic AI embeddings.
+            I'm also the creator of <a href="https://jobmatchcambodia.app" target="_blank" rel="noopener noreferrer"><strong>JobMatch Cambodia</strong></a>, my Year 4 capstone project: a live full-stack, AI-assisted job aggregation and recommendation mobile app (<strong>Flutter for iOS &amp; Android + FastAPI + PostgreSQL on Render</strong>) that collects real vacancies across 15+ Cambodian sources (LinkedIn, BongThom, CamHR, Jobify, ReliefWeb &amp; 10 official Telegram channels) and matches candidates using a 3-AI hybrid stack (MiniLM, Qwen 3.8 27B &amp; Gemini 3 Flash).
           </p>
           <p>
             My main technologies include <strong>Flutter, Dart, Kotlin, Java, Jetpack Compose, Firebase, and Supabase</strong>, backed by <strong>FastAPI &amp; Python</strong>. I'm passionate about learning new technologies, solving problems, and building meaningful mobile experiences.
@@ -1322,20 +1337,20 @@
         <div class="proj-spotlight-layout">
           <div class="proj-spotlight-main">
             <div class="proj-spotlight-top-row">
-              <span class="proj-badge proj-badge-capstone"><span class="pulse-beacon"></span> Live on Render &middot; Year 4 Capstone</span>
-              <a href="https://github.com/RETH-CHANRITH/project-practicum-blueprint" target="_blank" class="proj-gh-link" aria-label="GitHub Repository">
+              <a href="https://jobmatchcambodia.app" target="_blank" rel="noopener noreferrer" class="proj-badge proj-badge-capstone" style="text-decoration:none;"><span class="pulse-beacon"></span> Live at jobmatchcambodia.app &middot; Year 4 Capstone</a>
+              <a href="https://github.com/RETH-CHANRITH/project-practicum-blueprint" target="_blank" rel="noopener noreferrer" class="proj-gh-link" aria-label="GitHub Repository">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
                 <span>View Code</span>
                 <svg class="proj-arrow" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
               </a>
             </div>
             <h3 class="proj-spotlight-title">JobMatch Cambodia — AI-Powered Job Aggregation &amp; Matching Mobile App</h3>
-            <p class="proj-spotlight-desc">Full-stack Flutter (iOS &amp; Android) + FastAPI + PostgreSQL platform deployed live on Render (Singapore), aggregating vacancies across 8+ Cambodian job portals &amp; Telegram channels with semantic AI recommendations and real-time push notifications.</p>
+            <p class="proj-spotlight-desc">Full-stack Flutter (iOS &amp; Android) + FastAPI + PostgreSQL platform live at <strong>jobmatchcambodia.app</strong> (Render Singapore), aggregating 700+ vacancies across 15+ Cambodian sources with a 3-AI hybrid stack, poster Vision OCR, and a real-time SSE admin dashboard.</p>
             <ul class="proj-spotlight-feats">
-              <li><strong>4-Stage Plug-In Pipeline:</strong> Decoupled worker (Connect &rarr; Parse &rarr; Normalize &amp; Link &rarr; Dedup &amp; Save) ingesting live jobs from CamHR, Jobify, CamboJob, BongThom, JobNet, ReliefWeb &amp; 8 Telegram channels</li>
-              <li><strong>Hybrid AI &amp; Semantic Matching:</strong> MiniLM sentence embeddings + skill-overlap scoring, bilingual Khmer–English search, and 3NF PostgreSQL + Alembic schema</li>
-              <li><strong>Flutter Mobile &amp; Real-Time Alerts:</strong> Responsive iOS &amp; Android app with Provider state, Dark/Light &amp; Khmer/English UI, and local push notifications</li>
-              <li><strong>Production Engineering:</strong> Hosted 24/7 on Render with separate API &amp; cron worker services, Docker support, and 5,300+ automated Pytest &amp; Flutter tests</li>
+              <li><strong>4-Stage Plug-In Pipeline:</strong> Decoupled worker (Connect &rarr; Parse &rarr; Normalize &amp; Link &rarr; Dedup &amp; Save) ingesting live jobs from LinkedIn Cambodia (Monid), BongThom, CamHR, Jobify, JobNet, ReliefWeb &amp; 10 official Telegram channels with Hybrid Vision OCR &amp; strict non-job filtering</li>
+              <li><strong>3-AI Hybrid Stack &amp; RAG:</strong> MiniLM / BGE-M3 semantic embeddings + skill-overlap scoring, Groq Qwen 3.8 27B primary LLM/Vision, Gemini 3 Flash backup, bilingual Khmer–English rules, and an AI Career Chatbot</li>
+              <li><strong>Flutter Mobile &amp; Real-Time Admin:</strong> Responsive iOS &amp; Android app (Provider, Google/Facebook/Telegram OAuth, Dark/Light &amp; Khmer/English UI, Cambodia Seasonal Live Wallpaper) + &lt;100ms SSE Admin Dashboard</li>
+              <li><strong>Production Engineering:</strong> Hosted 24/7 on Render with separate API &amp; 2-hour cron worker services, 3NF PostgreSQL 18 + Alembic schema, Docker support, and automated Pytest &amp; Flutter test suites</li>
             </ul>
           </div>
 
@@ -1346,18 +1361,25 @@
               <span class="pill pill-fastapi">FastAPI</span>
               <span class="pill pill-python">Python</span>
               <span class="pill pill-postgres">PostgreSQL &amp; Alembic</span>
-              <span class="pill pill-supabase">MiniLM AI</span>
+              <span class="pill pill-supabase">MiniLM &amp; Qwen 27B AI</span>
+              <span class="pill pill-fastapi">Gemini 3 Flash Vision</span>
               <span class="pill pill-docker">Docker &amp; Render</span>
             </div>
-            <div class="proj-spotlight-meta-row">
+            <div class="proj-spotlight-meta-row" style="gap: 8px; flex-wrap: wrap;">
               <span class="proj-stars-badge" id="stars-jobagg">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
                 <span>Live in Production</span>
               </span>
-              <a href="https://github.com/RETH-CHANRITH/project-practicum-blueprint" target="_blank" class="btn btn-outline btn-sm magnetic" style="padding: 7px 16px; font-size: 0.78rem;">
-                <span>Explore Repo</span>
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
-              </a>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <a href="https://jobmatchcambodia.app" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm magnetic" style="padding: 7px 14px; font-size: 0.78rem;">
+                  <span>Live Site</span>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                </a>
+                <a href="https://github.com/RETH-CHANRITH/project-practicum-blueprint" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm magnetic" style="padding: 7px 14px; font-size: 0.78rem;">
+                  <span>Explore Repo</span>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -2164,6 +2186,6 @@
     </div>
   </div>
 
-  <script src="main.js?v=39"></script>
+  <script src="main.js?v=40"></script>
 </body>
 </html>

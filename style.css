@@ -3427,3 +3427,304 @@ body.loaded { opacity: 1; }
   display: flex;
   gap: 10px;
 }
+
+
+/* ============================================================================
+   DARK / LIGHT THEME TOGGLE & ADMIN-STYLE CIRCULAR VIEW TRANSITION
+   ============================================================================ */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Dark -> Light shrinks the dark snapshot smoothly into the toggle button */
+html.theme-to-light::view-transition-old(root) {
+  z-index: 9999;
+}
+
+html.theme-to-light::view-transition-new(root) {
+  z-index: 1;
+}
+
+/* Smooth crossfade fallback when View Transitions API is unavailable */
+html.theme-fallback-anim,
+html.theme-fallback-anim body,
+html.theme-fallback-anim .navbar,
+html.theme-fallback-anim .glass,
+html.theme-fallback-anim .proj-spotlight-card,
+html.theme-fallback-anim .proj-card,
+html.theme-fallback-anim .tech-card {
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+}
+
+/* Navbar Theme Toggle Button */
+.theme-toggle-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f1f5f9;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.theme-toggle-btn:hover {
+  background: rgba(129, 140, 248, 0.18);
+  border-color: rgba(129, 140, 248, 0.45);
+  box-shadow: 0 4px 16px rgba(109, 40, 217, 0.25);
+  transform: translateY(-1px);
+}
+
+.theme-toggle-btn svg {
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-toggle-btn:hover svg {
+  transform: rotate(22deg) scale(1.08);
+}
+
+/* ============================================================================
+   LIGHT MODE — EDITORIAL CRISP PALETTE
+   ============================================================================ */
+html[data-theme="light"] {
+  --bg:           #f6f8fc;
+  --bg2:          #eef2fa;
+  --bg3:          #e6ecf7;
+  --surface:      rgba(255, 255, 255, 0.82);
+  --surface2:     rgba(255, 255, 255, 0.96);
+  --border:       rgba(15, 23, 42, 0.09);
+  --border2:      rgba(15, 23, 42, 0.16);
+
+  --violet:       #6d28d9;
+  --violet2:      #4f46e5;
+  --indigo:       #4338ca;
+  --mint:         #059669;
+  --mint2:        #0284c7;
+  --pink:         #db2777;
+  --amber:        #d97706;
+
+  --text:         #0f172a;
+  --text2:        #334155;
+  --muted:        #64748b;
+  --dim:          #94a3b8;
+
+  --grad:         linear-gradient(135deg, #6d28d9 0%, #4f46e5 55%, #059669 100%);
+  --grad2:        linear-gradient(135deg, #4f46e5 0%, #0284c7 100%);
+  --grad-card:    linear-gradient(145deg, rgba(109, 40, 217, 0.06), rgba(5, 150, 105, 0.04));
+  --glow-v:       rgba(109, 40, 217, 0.18);
+  --glow-m:       rgba(5, 150, 105, 0.14);
+}
+
+html[data-theme="light"] body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+html[data-theme="light"] .theme-toggle-btn {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #334155;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="light"] .theme-toggle-btn:hover {
+  background: #ffffff;
+  border-color: rgba(109, 40, 217, 0.35);
+  color: #6d28d9;
+}
+
+/* Navbar & Mobile Drawer */
+html[data-theme="light"] .navbar.scrolled {
+  background: rgba(255, 255, 255, 0.86);
+  border-bottom-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="light"] .nav-logo {
+  color: #0f172a;
+}
+
+html[data-theme="light"] .nav-links {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme="light"] .nav-link {
+  color: #475569;
+}
+
+html[data-theme="light"] .nav-link:hover,
+html[data-theme="light"] .nav-link.active {
+  color: #0f172a;
+}
+
+html[data-theme="light"] .nav-pill {
+  background: rgba(109, 40, 217, 0.1);
+  border-color: rgba(109, 40, 217, 0.18);
+}
+
+html[data-theme="light"] .hamburger span {
+  background: #0f172a;
+}
+
+@media (max-width: 900px) {
+  html[data-theme="light"] .nav-links {
+    background: rgba(255, 255, 255, 0.97);
+    border-color: rgba(15, 23, 42, 0.08);
+  }
+}
+
+/* Hero & Background Atmosphere */
+html[data-theme="light"] .hero-bg .orb {
+  opacity: 0.22;
+}
+
+html[data-theme="light"] .grid-lines {
+  opacity: 0.32;
+  filter: invert(1);
+}
+
+html[data-theme="light"] .grain {
+  opacity: 0.02;
+}
+
+html[data-theme="light"] .cursor-glow {
+  opacity: 0.35;
+}
+
+html[data-theme="light"] .hero-badge {
+  background: rgba(109, 40, 217, 0.08);
+  border-color: rgba(109, 40, 217, 0.22);
+  color: #4f46e5;
+}
+
+/* Glass & Cards */
+html[data-theme="light"] .glass,
+html[data-theme="light"] .proj-spotlight-card,
+html[data-theme="light"] .proj-card,
+html[data-theme="light"] .tech-card,
+html[data-theme="light"] .about-hl-card,
+html[data-theme="light"] .gh-card,
+html[data-theme="light"] .cert-card,
+html[data-theme="light"] .exp-card,
+html[data-theme="light"] .edu-card,
+html[data-theme="light"] .contact-card {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(15, 23, 42, 0.09);
+  box-shadow: 0 10px 32px rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="light"] .proj-spotlight-side {
+  background: rgba(241, 245, 249, 0.85);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+/* Crisp Dark Headings & Text (override dark-mode #fff) */
+html[data-theme="light"] .about-name,
+html[data-theme="light"] .hl-num,
+html[data-theme="light"] .tech-name,
+html[data-theme="light"] .proj-spotlight-title,
+html[data-theme="light"] .proj-spotlight-feats li strong,
+html[data-theme="light"] .proj-title,
+html[data-theme="light"] .certs-subheading h3,
+html[data-theme="light"] .gh-user-handle,
+html[data-theme="light"] .gh-repos-title-wrap h3,
+html[data-theme="light"] .gh-repo-name,
+html[data-theme="light"] .cert-modal-title,
+html[data-theme="light"] .section-title,
+html[data-theme="light"] h1,
+html[data-theme="light"] h2,
+html[data-theme="light"] h3,
+html[data-theme="light"] h4 {
+  color: #0f172a;
+}
+
+/* Buttons, Filter Pills, GitHub & Social Links */
+html[data-theme="light"] .btn-outline,
+html[data-theme="light"] .proj-gh-link,
+html[data-theme="light"] .tech-filter-btn,
+html[data-theme="light"] .cert-action-btn.btn-pdf {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #1e293b;
+}
+
+html[data-theme="light"] .btn-outline:hover,
+html[data-theme="light"] .proj-gh-link:hover,
+html[data-theme="light"] .tech-filter-btn:hover,
+html[data-theme="light"] .cert-action-btn.btn-pdf:hover {
+  background: #ffffff;
+  border-color: rgba(109, 40, 217, 0.35);
+  color: #4f46e5;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme="light"] .tech-filter-btn.active {
+  background: linear-gradient(135deg, rgba(109, 40, 217, 0.14), rgba(5, 150, 105, 0.12));
+  border-color: #6d28d9;
+  color: #4f46e5;
+  box-shadow: 0 4px 16px rgba(109, 40, 217, 0.15);
+}
+
+html[data-theme="light"] .proj-badge-capstone {
+  background: rgba(109, 40, 217, 0.08);
+  border-color: rgba(109, 40, 217, 0.22);
+  color: #4f46e5;
+}
+
+html[data-theme="light"] .proj-stars-badge {
+  background: rgba(217, 119, 6, 0.08);
+  border-color: rgba(217, 119, 6, 0.22);
+  color: #b45309;
+}
+
+html[data-theme="light"] .gh-icon-box {
+  background: linear-gradient(135deg, rgba(109, 40, 217, 0.12), rgba(5, 150, 105, 0.1));
+  border-color: rgba(109, 40, 217, 0.22);
+  color: #4f46e5;
+}
+
+html[data-theme="light"] .soc-github:hover,
+html[data-theme="light"] .btn-github:hover {
+  border-color: rgba(15, 23, 42, 0.35);
+  color: #0f172a;
+  background: rgba(15, 23, 42, 0.06);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+/* Modals, Inputs & Footer */
+html[data-theme="light"] .cert-modal-card {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+}
+
+html[data-theme="light"] input,
+html[data-theme="light"] textarea {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+}
+
+html[data-theme="light"] footer,
+html[data-theme="light"] .footer {
+  background: rgba(241, 245, 249, 0.9);
+  border-top-color: rgba(15, 23, 42, 0.08);
+}

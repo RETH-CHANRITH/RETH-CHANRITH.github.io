@@ -464,19 +464,24 @@ class Particle {
     if (this.x<0||this.x>canvas.width||this.y<0||this.y>canvas.height) this.reset(false);
   }
   draw() {
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const alpha = isLight ? Math.min(this.a * 0.72, 0.36) : this.a;
+    const color = isLight && this.c === '0,255,163' ? '5,150,105' : this.c;
     ctx.beginPath(); ctx.arc(this.x, this.y, this.r, 0, Math.PI*2);
-    ctx.fillStyle = `rgba(${this.c},${this.a})`; ctx.fill();
+    ctx.fillStyle = `rgba(${color},${alpha})`; ctx.fill();
   }
 }
 const particles = Array.from({length: 90}, () => new Particle());
 function drawLines() {
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  const lineAlpha = isLight ? 0.11 : 0.08;
   for (let i=0;i<particles.length;i++) for (let j=i+1;j<particles.length;j++) {
     const d = Math.hypot(particles[i].x-particles[j].x, particles[i].y-particles[j].y);
     if (d < 100) {
       ctx.beginPath();
       ctx.moveTo(particles[i].x,particles[i].y);
       ctx.lineTo(particles[j].x,particles[j].y);
-      ctx.strokeStyle = `rgba(109,40,217,${0.08*(1-d/100)})`;
+      ctx.strokeStyle = `rgba(109,40,217,${lineAlpha*(1-d/100)})`;
       ctx.lineWidth = 0.5; ctx.stroke();
     }
   }
@@ -1023,8 +1028,89 @@ window.addEventListener('keydown', e => {
 setInterval(fetchGitHubData, 5 * 60 * 1000);
 
 
+// ── THEME CONTROLLER (Smooth Admin-Style Circular View Transition) ──
+const PORTFOLIO_THEME_KEY = 'reth_portfolio_theme';
+const THEME_SUN_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+const THEME_MOON_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+
+function applyPortfolioTheme(theme, btn) {
+  document.documentElement.setAttribute('data-theme', theme);
+  if (btn) {
+    const isDark = theme === 'dark';
+    btn.innerHTML = isDark ? THEME_SUN_ICON : THEME_MOON_ICON;
+    btn.title = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+    btn.setAttribute('aria-label', btn.title);
+    btn.setAttribute('aria-pressed', String(isDark));
+  }
+}
+
+function initPortfolioTheme() {
+  const btn = document.getElementById('themeToggleBtn');
+  let current = 'dark';
+  try {
+    const saved = localStorage.getItem(PORTFOLIO_THEME_KEY);
+    if (saved === 'light' || saved === 'dark') current = saved;
+  } catch (e) {}
+
+  applyPortfolioTheme(current, btn);
+  if (!btn) return;
+
+  btn.addEventListener('click', () => {
+    const next = current === 'dark' ? 'light' : 'dark';
+    current = next;
+    try { localStorage.setItem(PORTFOLIO_THEME_KEY, next); } catch (e) {}
+
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!document.startViewTransition || reduceMotion) {
+      document.documentElement.classList.add('theme-fallback-anim');
+      applyPortfolioTheme(next, btn);
+      setTimeout(() => document.documentElement.classList.remove('theme-fallback-anim'), 380);
+      return;
+    }
+
+    const rect = btn.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+    const goingLight = next === 'light';
+
+    document.documentElement.classList.add('theme-transitioning');
+    document.documentElement.classList.toggle('theme-to-light', goingLight);
+
+    const transition = document.startViewTransition(() => {
+      applyPortfolioTheme(next, btn);
+    });
+
+    transition.ready
+      .then(() => {
+        const clipPath = goingLight
+          ? [`circle(${endRadius}px at ${x}px ${y}px)`, `circle(0px at ${x}px ${y}px)`]
+          : [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`];
+
+        document.documentElement.animate(
+          { clipPath },
+          {
+            duration: 640,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            pseudoElement: goingLight ? '::view-transition-old(root)' : '::view-transition-new(root)',
+            fill: 'both',
+          }
+        );
+      })
+      .catch(() => {});
+
+    transition.finished.finally(() => {
+      document.documentElement.classList.remove('theme-transitioning', 'theme-to-light');
+    });
+  });
+}
+
 // ── INITIALIZE APPLICATION ──
 function initPage() {
+  initPortfolioTheme();
   document.body.classList.add('loaded');
   fetchGitHubData();
   attachCalendarTooltips();
