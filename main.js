@@ -223,89 +223,318 @@ navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
   hamburger.querySelectorAll('span').forEach(s => { s.style.transform = ''; s.style.opacity = ''; });
 }));
 
-// ── PARALLAX ──
+// ── PARALLAX & SCROLL-DRIVEN HERO TRANSFORM ──
 const orb1   = document.querySelector('.orb-1');
 const orb2   = document.querySelector('.orb-2');
 const orb3   = document.querySelector('.orb-3');
 const meshBg = document.querySelector('.mesh-bg');
+const heroBackdropWord = document.getElementById('heroBackdropWord');
+const heroPortraitStage = document.getElementById('heroPortraitStage');
+const heroLeftCol = document.getElementById('heroLeftCol');
+const heroRightCol = document.getElementById('heroRightCol');
+let heroScrollY = 0;
+
 function applyParallax(y) {
-  if (y > window.innerHeight) return;
+  if (y > window.innerHeight * 1.35) return;
+  heroScrollY = y;
+  const progress = Math.min(1, y / Math.max(1, window.innerHeight));
   const f = y * 0.001;
   if (orb1)   orb1.style.transform   = `translateY(${y * 0.18}px)`;
   if (orb2)   orb2.style.transform   = `translateY(${-y * 0.12}px)`;
   if (orb3)   orb3.style.transform   = `translateY(${y * 0.08}px)`;
   if (meshBg) meshBg.style.transform = `translateY(${y * 0.06}px) scale(${1 + f * 0.05})`;
+
+  const isDesktopHero = window.innerWidth > 1120;
+  if (heroBackdropWord) {
+    const wordFactor = isDesktopHero ? 0.24 : 0.12;
+    const scaleFactor = isDesktopHero ? 0.07 : 0.04;
+    heroBackdropWord.style.setProperty('--by', `${(y * wordFactor).toFixed(1)}px`);
+    heroBackdropWord.style.setProperty('--bs', `${(1 + progress * scaleFactor).toFixed(4)}`);
+  }
+  if (heroPortraitStage) {
+    const portFactor = isDesktopHero ? 0.09 : 0.05;
+    heroPortraitStage.style.setProperty('--py-scroll', `${(y * portFactor).toFixed(1)}px`);
+  }
+
+  if (isDesktopHero) {
+    if (heroLeftCol) {
+      heroLeftCol.style.transform = `translate3d(${(-progress * 18).toFixed(1)}px, ${(y * 0.04).toFixed(1)}px, 0)`;
+    }
+    if (heroRightCol) {
+      heroRightCol.style.transform = `translate3d(${(progress * 18).toFixed(1)}px, ${(y * 0.04).toFixed(1)}px, 0)`;
+    }
+  } else {
+    if (heroLeftCol && heroLeftCol.style.transform) heroLeftCol.style.transform = '';
+    if (heroRightCol && heroRightCol.style.transform) heroRightCol.style.transform = '';
+  }
 }
 
-// ── TYPEWRITER ──
-const phrases = ['Android & Flutter Apps', 'Cross-Platform Flutter UIs', 'FastAPI & Cloud Backends', 'Real-Time Mobile Systems', 'High-Performance Experiences'];
+// ── TYPEWRITER (BILINGUAL EN / KM AWARE) ──
+const defaultPhrases = ['Android & Flutter Apps', 'Cross-Platform Flutter UIs', 'FastAPI & Cloud Backends', 'Real-Time Mobile Systems', 'High-Performance Experiences'];
 let wi = 0, ci = 0, del = false;
+let typeTimer = null;
 const tyEl = document.getElementById('typewriterText');
+function getTypePhrases() {
+  return (window.PORTFOLIO_TYPEWRITER_PHRASES && window.PORTFOLIO_TYPEWRITER_PHRASES.length)
+    ? window.PORTFOLIO_TYPEWRITER_PHRASES
+    : defaultPhrases;
+}
 function type() {
+  if (!tyEl) return;
+  const phrases = getTypePhrases();
+  wi = wi % phrases.length;
   const w = phrases[wi];
-  tyEl.textContent = del ? w.slice(0,--ci) : w.slice(0,++ci);
+  tyEl.textContent = del ? w.slice(0, --ci) : w.slice(0, ++ci);
   let ms = del ? 42 : 82;
   if (!del && ci === w.length) { ms = 2200; del = true; }
-  else if (del && ci === 0)   { del = false; wi = (wi+1)%phrases.length; ms = 350; }
-  setTimeout(type, ms);
+  else if (del && ci === 0)   { del = false; wi = (wi + 1) % phrases.length; ms = 350; }
+  typeTimer = setTimeout(type, ms);
 }
 type();
 
-// ── HERO AVATAR 3D TILT & FLOATING BADGES DYNAMICS ──
-const heroVisual = document.querySelector('.hero-visual');
-const heroAvatarWrap = document.getElementById('heroAvatarWrap');
-const floatBadges = document.querySelectorAll('.float-badge');
+window.addEventListener('portfolio:langchange', () => {
+  if (typeTimer) clearTimeout(typeTimer);
+  wi = 0; ci = 0; del = false;
+  if (tyEl) tyEl.textContent = '';
+  typeTimer = setTimeout(type, 120);
+  // Recalculate floating navbar pill position & width smoothly for Khmer/English labels
+  requestAnimationFrame(() => {
+    const activeLink = document.querySelector('#navLinks .nav-link.active');
+    if (activeLink && typeof moveNavPillToElement === 'function') {
+      moveNavPillToElement(activeLink.closest('li'));
+    }
+  });
+});
 
-if (heroVisual && heroAvatarWrap) {
-  let tiltRaf = null;
-  let targetRotX = 0, targetRotY = 0;
-  let curRotX = 0, curRotY = 0;
+// ── HERO DUAL-LAYER OPTICAL PARALLAX, REACTIVE LETTER WAVE & SYNCED AUTO-CYCLE ──
+const heroSection = document.getElementById('hero');
+const heroPortraitInner = document.getElementById('heroPortraitInner');
+const heroPortraitAura = document.getElementById('heroPortraitAura');
+const heroArcWrap = document.getElementById('heroArcWrap');
+const heroSpotlightBeam = document.getElementById('heroSpotlightBeam');
+const heroLiveCaption = document.getElementById('heroLiveCaption');
+const heroLiveKicker = document.getElementById('heroLiveKicker');
+const heroLiveText = document.getElementById('heroLiveText');
+const heroYearRows = document.querySelectorAll('.hero-year-row');
+const backChars = heroBackdropWord ? Array.from(heroBackdropWord.querySelectorAll('.hw-char')) : [];
 
-  function updateTilt() {
-    curRotX += (targetRotX - curRotX) * 0.1;
-    curRotY += (targetRotY - curRotY) * 0.1;
-    heroAvatarWrap.style.transform = `rotateX(${curRotX.toFixed(2)}deg) rotateY(${curRotY.toFixed(2)}deg)`;
-    
-    if (Math.abs(targetRotX - curRotX) > 0.01 || Math.abs(targetRotY - curRotY) > 0.01) {
-      tiltRaf = requestAnimationFrame(updateTilt);
-    } else {
-      tiltRaf = null;
+if (heroSection && heroPortraitInner) {
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let heroRaf = null;
+  let targetX = 0, targetY = 0;
+  let curX = 0, curY = 0;
+  let isHoveringHero = false;
+  let waveReady = false;
+
+  // Enable reactive Gaussian letter wave cleanly after initial drop-in completes
+  setTimeout(() => {
+    waveReady = true;
+    if (heroBackdropWord) heroBackdropWord.classList.add('wave-ready');
+  }, 1450);
+
+  function applyCharWave(normX, active) {
+    if (!waveReady || prefersReduced || !backChars.length) return;
+    const count = backChars.length;
+    const cursorIdx = ((normX + 1) / 2) * (count - 1);
+    for (let i = 0; i < count; i++) {
+      const dist = Math.abs(i - cursorIdx);
+      const wave = active ? Math.exp(-(dist * dist) / 2.6) : 0;
+      const wy = (-wave * 15).toFixed(2);
+      const ws = (1 + wave * 0.055).toFixed(4);
+      backChars[i].style.setProperty('--wy', `${wy}px`);
+      backChars[i].style.setProperty('--ws', ws);
     }
   }
 
-  heroVisual.addEventListener('mousemove', (e) => {
-    const rect = heroVisual.getBoundingClientRect();
-    const x = e.clientX - rect.left - rect.width / 2;
-    const y = e.clientY - rect.top - rect.height / 2;
+  function animateHeroDepth() {
+    // Silky damped spring interpolation
+    curX += (targetX - curX) * 0.06;
+    curY += (targetY - curY) * 0.06;
 
-    targetRotX = -(y / (rect.height / 2)) * 14;
-    targetRotY = (x / (rect.width / 2)) * 14;
+    // Portrait subtle smooth float & 3D micro-tilt
+    const px = curX * 14;
+    const py = curY * 9;
+    const rotY = curX * 3.8;
+    const rotX = -curY * 2.4;
+    heroPortraitInner.style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
 
-    if (!tiltRaf) {
-      tiltRaf = requestAnimationFrame(updateTilt);
+    // Back PORTFOLIO layer moves deeper opposite to cursor (strictly behind portrait)
+    if (heroBackdropWord) {
+      heroBackdropWord.style.setProperty('--bx', `${(-curX * 24).toFixed(2)}px`);
+      heroBackdropWord.style.setProperty('--by', `${(heroScrollY * 0.24 - curY * 12).toFixed(2)}px`);
     }
 
-    // Dynamic counter-parallax for floating badges
-    floatBadges.forEach(badge => {
-      const depth = parseFloat(badge.getAttribute('data-depth') || 20);
-      const px = -(x / (rect.width / 2)) * (depth * 0.45);
-      const py = -(y / (rect.height / 2)) * (depth * 0.45);
-      badge.style.setProperty('--tx', `${px.toFixed(1)}px`);
-      badge.style.setProperty('--ty', `${py.toFixed(1)}px`);
+    // Reactive letter wave follows damped horizontal cursor position
+    applyCharWave(curX, isHoveringHero);
+
+    // Soft ambient aura, orbital arc & spotlight beam follow smoothly
+    if (heroPortraitAura) {
+      heroPortraitAura.style.setProperty('--ax', `${(curX * 30).toFixed(2)}px`);
+      heroPortraitAura.style.setProperty('--ay', `${(curY * 18).toFixed(2)}px`);
+    }
+    if (heroArcWrap) {
+      heroArcWrap.style.setProperty('--ax', `${(-curX * 18).toFixed(2)}px`);
+      heroArcWrap.style.setProperty('--ay', `${(-curY * 14).toFixed(2)}px`);
+    }
+    if (heroSpotlightBeam) {
+      heroSpotlightBeam.style.setProperty('--sx', `${(curX * 68).toFixed(2)}px`);
+    }
+
+    if (Math.abs(targetX - curX) > 0.0015 || Math.abs(targetY - curY) > 0.0015) {
+      heroRaf = requestAnimationFrame(animateHeroDepth);
+    } else {
+      if (!isHoveringHero) applyCharWave(0, false);
+      heroRaf = null;
+    }
+  }
+
+  heroSection.addEventListener('mousemove', (e) => {
+    if (prefersReduced || window.innerWidth <= 1120) return;
+    isHoveringHero = true;
+    const rect = heroSection.getBoundingClientRect();
+    targetX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    targetY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    if (!heroRaf) heroRaf = requestAnimationFrame(animateHeroDepth);
+  });
+
+  heroSection.addEventListener('mouseleave', () => {
+    isHoveringHero = false;
+    targetX = 0;
+    targetY = 0;
+    if (!heroRaf) heroRaf = requestAnimationFrame(animateHeroDepth);
+  });
+
+  // Synchronized Showcase Auto-Cycle (Year Rows + Inline Timeline Sweep + Aura + Live Caption)
+  let morphTimeout = null;
+  let autoCycleTimer = null;
+  let activeShowcaseIdx = 0;
+  let userPaused = false;
+  const CYCLE_MS = 4600;
+
+  function restartLineSweep(row) {
+    if (!row || prefersReduced) return;
+    const fill = row.querySelector('.hy-line-fill');
+    if (!fill) return;
+    fill.style.animation = 'none';
+    void fill.offsetWidth;
+    fill.style.animation = '';
+  }
+
+  function morphHeroCaption(kicker, text) {
+    if (!heroLiveCaption || !heroLiveText) return;
+    const sameKicker = !heroLiveKicker || !kicker || heroLiveKicker.textContent === kicker;
+    const sameText = !text || heroLiveText.textContent === text;
+    if (sameKicker && sameText) return;
+    heroLiveCaption.classList.add('morphing');
+    if (morphTimeout) clearTimeout(morphTimeout);
+    morphTimeout = setTimeout(() => {
+      if (heroLiveKicker && kicker) heroLiveKicker.textContent = kicker;
+      if (text) heroLiveText.textContent = text;
+      heroLiveCaption.classList.remove('morphing');
+    }, 170);
+  }
+
+  function activateHeroShowcase(idx, animateText = true) {
+    if (!heroYearRows.length) return;
+    const safeIdx = ((idx % heroYearRows.length) + heroYearRows.length) % heroYearRows.length;
+    activeShowcaseIdx = safeIdx;
+    const row = heroYearRows[safeIdx];
+    const accent = row.dataset.accent || 'supabase';
+    const kicker = row.dataset.kicker || '';
+    const previewText = row.dataset.preview || '';
+
+    heroSection.setAttribute('data-hero-accent', accent);
+    heroYearRows.forEach((r, i) => {
+      const isCurrent = i === safeIdx;
+      r.classList.toggle('is-active', isCurrent);
+      r.classList.toggle('is-paused', isCurrent && userPaused);
+    });
+
+    if (animateText) {
+      morphHeroCaption(kicker, previewText);
+    } else {
+      if (heroLiveKicker && kicker) heroLiveKicker.textContent = kicker;
+      if (heroLiveText && previewText) heroLiveText.textContent = previewText;
+    }
+
+    if (!userPaused) restartLineSweep(row);
+  }
+
+  function pauseAutoCycle() {
+    userPaused = true;
+    if (autoCycleTimer) {
+      clearInterval(autoCycleTimer);
+      autoCycleTimer = null;
+    }
+    heroYearRows.forEach((r, i) => r.classList.toggle('is-paused', i === activeShowcaseIdx));
+  }
+
+  function startAutoCycle() {
+    if (prefersReduced || !heroYearRows.length) return;
+    userPaused = false;
+    heroYearRows.forEach((r) => r.classList.remove('is-paused'));
+    restartLineSweep(heroYearRows[activeShowcaseIdx]);
+    if (autoCycleTimer) clearInterval(autoCycleTimer);
+    autoCycleTimer = setInterval(() => {
+      if (!userPaused && document.visibilityState === 'visible') {
+        activateHeroShowcase(activeShowcaseIdx + 1, true);
+      }
+    }, CYCLE_MS);
+  }
+
+  heroYearRows.forEach((row, idx) => {
+    row.addEventListener('pointerenter', () => {
+      pauseAutoCycle();
+      activateHeroShowcase(idx, true);
+    });
+    row.addEventListener('pointerleave', () => {
+      startAutoCycle();
+    });
+    row.addEventListener('focus', () => {
+      pauseAutoCycle();
+      activateHeroShowcase(idx, true);
+    });
+    row.addEventListener('blur', () => {
+      startAutoCycle();
     });
   });
 
-  heroVisual.addEventListener('mouseleave', () => {
-    targetRotX = 0;
-    targetRotY = 0;
-    if (!tiltRaf) {
-      tiltRaf = requestAnimationFrame(updateTilt);
-    }
-    floatBadges.forEach(badge => {
-      badge.style.setProperty('--tx', '0px');
-      badge.style.setProperty('--ty', '0px');
-    });
+  // Cleanly reset desktop-only transforms when resizing across breakpoints
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (window.innerWidth <= 1120) {
+        isHoveringHero = false;
+        targetX = 0;
+        targetY = 0;
+        curX = 0;
+        curY = 0;
+        heroPortraitInner.style.transform = '';
+        if (heroBackdropWord) heroBackdropWord.style.setProperty('--bx', '0px');
+        if (heroPortraitAura) {
+          heroPortraitAura.style.setProperty('--ax', '0px');
+          heroPortraitAura.style.setProperty('--ay', '0px');
+        }
+        if (heroArcWrap) {
+          heroArcWrap.style.setProperty('--ax', '0px');
+          heroArcWrap.style.setProperty('--ay', '0px');
+        }
+        if (heroSpotlightBeam) heroSpotlightBeam.style.setProperty('--sx', '0px');
+        applyCharWave(0, false);
+      }
+      applyParallax(window.scrollY || 0);
+    }, 100);
   });
+
+  // Refresh active Hero caption immediately when language switches
+  window.addEventListener('portfolio:langchange', () => {
+    activateHeroShowcase(activeShowcaseIdx, false);
+  });
+
+  // Boot initial synced showcase & start smooth auto-cycle
+  activateHeroShowcase(0, false);
+  startAutoCycle();
 }
 
 // ── ABOUT PHOTO CARD 3D TILT ──
@@ -369,10 +598,14 @@ function scramble(el, finalText, duration = 900) {
   }, 28);
 }
 
-// Observe section titles for scramble
+// Observe section titles for scramble (English only to preserve Khmer script ligatures)
 const scrambleObs = new IntersectionObserver(entries => {
   entries.forEach(e => {
     if (e.isIntersecting) {
+      if (document.documentElement.getAttribute('data-lang') === 'km') {
+        scrambleObs.unobserve(e.target);
+        return;
+      }
       const plain = e.target.querySelector('.plain-text');
       if (plain && !plain.dataset.scrambled) {
         plain.dataset.scrambled = '1';
@@ -701,7 +934,10 @@ function renderCalendar(contributions, totalCount = 215) {
   if (!container) return;
 
   if (totalEl && totalCount) {
-    totalEl.textContent = `${totalCount} contributions in ${new Date().getFullYear()}`;
+    totalEl.dataset.contribCount = String(totalCount);
+    const yr = new Date().getFullYear();
+    const isKm = document.documentElement.getAttribute('data-lang') === 'km';
+    totalEl.textContent = isKm ? `ការរួមចំណែក ${totalCount} ក្នុងឆ្នាំ ${yr}` : `${totalCount} contributions in ${yr}`;
   }
   if (statEl && totalCount) {
     statEl.textContent = `${totalCount}+`;

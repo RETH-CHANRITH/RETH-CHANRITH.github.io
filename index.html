@@ -28,9 +28,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:ital,wght@1,600&family=Noto+Sans+Khmer:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=46" />
+  <link rel="stylesheet" href="style.css?v=61" />
   <script>
     (function () {
       try {
@@ -39,6 +39,13 @@
           document.documentElement.setAttribute('data-theme', saved);
         } else {
           document.documentElement.setAttribute('data-theme', 'dark');
+        }
+        var savedLang = localStorage.getItem('reth_portfolio_lang');
+        if (savedLang === 'km' || savedLang === 'en') {
+          document.documentElement.setAttribute('data-lang', savedLang);
+          document.documentElement.setAttribute('lang', savedLang);
+        } else {
+          document.documentElement.setAttribute('data-lang', 'en');
         }
       } catch (e) {}
     })();
@@ -90,6 +97,16 @@
           <li><a href="#education"  class="nav-link">Education</a></li>
           <li><a href="#contact"    class="nav-link">Contact</a></li>
         </ul>
+        <div class="lang-switch" id="langSwitch" role="group" aria-label="Language switcher">
+          <span class="lang-globe" id="langGlobe" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </span>
+          <div class="lang-track" id="langTrack">
+            <span class="lang-slider" id="langSlider" aria-hidden="true"></span>
+            <button type="button" class="lang-opt lang-opt-en" data-lang-choice="en" aria-pressed="true">EN</button>
+            <button type="button" class="lang-opt lang-opt-km" data-lang-choice="km" aria-pressed="false">ខ្មែរ</button>
+          </div>
+        </div>
         <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Switch to Light Mode" title="Switch to Light Mode" aria-pressed="true">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
         </button>
@@ -106,7 +123,7 @@
   </nav>
 
   <!-- ── HERO ── -->
-  <section class="hero" id="hero">
+  <section class="hero hero-poster-mode" id="hero" data-hero-accent="supabase">
     <div class="hero-bg">
       <div class="mesh-bg"></div>
       <div class="grain"></div>
@@ -114,63 +131,138 @@
       <div class="orb orb-2"></div>
       <div class="orb orb-3"></div>
       <div class="grid-lines"></div>
+      <div class="hero-spotlight-beam" id="heroSpotlightBeam" aria-hidden="true"></div>
     </div>
 
-    <div class="hero-content">
-      <div class="hero-badge">
-        <span class="badge-dot"></span>
-        Open to Internship Opportunities
+    <div class="hero-stage" id="heroStage">
+      <!-- Top Editorial Metadata Strip (Cleanly Above PORTFOLIO, Zero Collision) -->
+      <div class="hero-meta-bar hero-stagger" style="--stagger: 0.06s">
+        <div class="hero-badge">
+          <span class="badge-dot"></span>
+          <span>Open to Internship Opportunities</span>
+        </div>
+        <div class="hero-meta-right">
+          <span>Mobile Developer</span>
+          <span class="hm-sep" aria-hidden="true">/</span>
+          <span>Phnom Penh · RUPP Y4</span>
+        </div>
       </div>
-      <h1 class="hero-title">Hi, I'm<br><span class="gradient-text">Reth Chanrith</span></h1>
-      <div class="hero-typewriter">
-        <span>I craft&nbsp;</span>
-        <span class="typewriter-text" id="typewriterText"></span>
-        <span class="typewriter-cursor">|</span>
-      </div>
-      <p class="hero-desc">
-        <strong>Year 4 IT Engineering student</strong> at <strong>Royal University of Phnom Penh</strong> — engineering high-performance mobile
-        applications and scalable backends with <strong>Flutter</strong>, <strong>Kotlin</strong>, <strong>FastAPI</strong> &amp; <strong>Firebase</strong>.
-      </p>
-      <div class="hero-actions">
-        <a href="#projects" class="btn btn-primary magnetic" id="heroViewWork">
-          <span>View My Work</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
-        </a>
-        <a href="#contact"  class="btn btn-outline magnetic" id="heroContact">
-          <span>Get In Touch</span>
-        </a>
-      </div>
-      <div class="hero-stats glass">
-        <div class="stat-item"><span class="stat-num" data-target="4">4+</span><span class="stat-label">Major Projects</span></div>
-        <div class="stat-item"><span class="stat-num" data-target="5">5+</span><span class="stat-label">Core Languages</span></div>
-        <div class="stat-item"><span class="stat-num" data-target="22">22+</span><span class="stat-label">GitHub Repos</span></div>
-      </div>
-    </div>
 
-    <div class="hero-visual">
-      <div class="avatar-wrap" id="heroAvatarWrap">
-        <div class="avatar-ring ring-1"></div>
-        <div class="avatar-ring ring-2"></div>
-        <div class="avatar-ring ring-3"></div>
-        <div class="avatar-conic"><div class="avatar-conic-inner"></div></div>
-        <div class="avatar-img-wrap">
-          <img src="assets/profile.jpg?v=2" alt="Reth Chanrith" class="avatar-img" id="avatarImg" />
+      <!-- Layer 1 (Back): Kinetic Split-Letter PORTFOLIO Fill -->
+      <div class="hero-backdrop-word hero-word-back" id="heroBackdropWord" aria-hidden="true">
+        <span class="hw-char" style="--ci:0">P</span><span class="hw-char" style="--ci:1">O</span><span class="hw-char" style="--ci:2">R</span><span class="hw-char" style="--ci:3">T</span><span class="hw-char" style="--ci:4">F</span><span class="hw-char" style="--ci:5">O</span><span class="hw-char" style="--ci:6">L</span><span class="hw-char" style="--ci:7">I</span><span class="hw-char" style="--ci:8">O</span>
+      </div>
+
+      <!-- Subtle Architectural Orbital Light Arc Behind Portrait -->
+      <div class="hero-arc-wrap" id="heroArcWrap" aria-hidden="true">
+        <div class="hero-arc hero-arc-1"></div>
+        <div class="hero-arc hero-arc-2"></div>
+      </div>
+
+      <!-- Center Original Cutout Portrait (Untouched Original Colors, No Circle) -->
+      <div class="hero-portrait-stage" id="heroPortraitStage">
+        <div class="hero-portrait-aura" id="heroPortraitAura" aria-hidden="true"></div>
+        <div class="hero-portrait-inner" id="heroPortraitInner">
+          <div class="hero-portrait-breath">
+            <img
+              src="assets/profile-hero.png"
+              alt="Reth Chanrith"
+              class="hero-portrait-cutout"
+              id="avatarImg"
+              width="1106"
+              height="1422"
+              fetchpriority="high"
+            />
+          </div>
         </div>
-        <div class="float-badge fb-supabase" data-depth="25">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M21.362 9.354H12V.396a.396.396 0 0 0-.716-.233L.242 13.916A.792.792 0 0 0 .858 15.2h9.362v8.958a.396.396 0 0 0 .716.233l11.042-13.753a.792.792 0 0 0-.616-1.284z"/></svg>
-          Supabase
+        <div class="hero-portrait-fade" aria-hidden="true"></div>
+      </div>
+
+      <!-- Luminous Horizon Floor Line Anchoring the Cutout -->
+      <div class="hero-horizon-line" aria-hidden="true">
+        <span class="hero-horizon-spark"></span>
+      </div>
+
+      <!-- Left Editorial Lockup (Clean, Compact, Zero Overlap with PORTFOLIO) -->
+      <div class="hero-content" id="heroLeftCol">
+        <span class="hero-greeting hero-stagger" style="--stagger: 0.16s">Hello, I'm</span>
+        <h1 class="hero-title hero-poster-name hero-stagger" style="--stagger: 0.22s">
+          RETH CHANRITH<span class="hero-name-dot">.</span>
+        </h1>
+        <div class="hero-typewriter hero-stagger" style="--stagger: 0.28s">
+          <span>I craft&nbsp;</span>
+          <span class="typewriter-text" id="typewriterText"></span>
+          <span class="typewriter-cursor">|</span>
         </div>
-        <div class="float-badge fb-flutter" data-depth="22">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M14.314 0L2.3 12 6 15.7 21.684.013h-7.37zm.014 11.072L7.857 17.53l6.47 6.47H21.7l-6.46-6.468 6.46-6.46h-7.37z"/></svg>
-          Flutter
+        <p class="hero-desc hero-stagger" style="--stagger: 0.34s">
+          Year 4 IT Engineering student at RUPP — building high-performance mobile
+          apps and cloud backends with <span>Flutter</span>, <span>Kotlin</span>, <span>FastAPI</span> &amp; <span>Firebase</span>.
+        </p>
+
+        <div class="hero-actions hero-stagger" style="--stagger: 0.40s">
+          <a href="#projects" class="btn btn-primary magnetic" id="heroViewWork">
+            <span>View My Work</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+          </a>
+          <a href="#contact" class="btn btn-outline magnetic" id="heroContact">
+            <span>Get In Touch</span>
+          </a>
         </div>
-        <div class="float-badge fb-kotlin" data-depth="20">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M24 24H0V0h24L12 12z"/></svg>
-          Kotlin
+      </div>
+
+      <!-- Right Architectural Milestone & Stats Column (Borderless, Aligned, Inline Timeline Progress) -->
+      <div class="hero-right-col" id="heroRightCol">
+        <div class="hero-live-caption hero-stagger" id="heroLiveCaption" style="--stagger: 0.20s">
+          <div class="hlc-eyebrow">
+            <span class="hlc-dot"></span>
+            <span class="hlc-kicker" id="heroLiveKicker">01 · LIVE CAPSTONE</span>
+          </div>
+          <span class="hlc-text" id="heroLiveText">700+ AI-matched vacancies in Cambodia</span>
         </div>
-        <div class="float-badge fb-firebase" data-depth="22">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M3.89 15.672L6.255.461A.542.542 0 0 1 7.27.288l2.543 4.771zm16.794 3.692l-2.25-14a.54.54 0 0 0-.919-.295L3.316 19.365l7.856 4.427a1.621 1.621 0 0 0 1.588 0zM14.3 7.147l-1.82-3.482a.542.542 0 0 0-.96 0L3.53 17.984z"/></svg>
-          Firebase
+
+        <div class="hero-year-stack" aria-label="Selected milestones">
+          <a href="#proj-jobagg" class="hero-year-row is-active hero-stagger" style="--stagger: 0.26s"
+             data-idx="0"
+             data-accent="supabase"
+             data-kicker="01 · LIVE CAPSTONE"
+             data-preview="700+ AI-matched vacancies in Cambodia">
+            <span class="hy-val">2026</span>
+            <span class="hy-line"><span class="hy-line-fill"></span></span>
+            <span class="hy-tag">JobMatch</span>
+          </a>
+          <a href="#proj-kampus" class="hero-year-row hero-stagger" style="--stagger: 0.32s"
+             data-idx="1"
+             data-accent="kotlin"
+             data-kicker="02 · NATIVE ANDROID"
+             data-preview="Kotlin Compose feed &amp; WebRTC calls">
+            <span class="hy-val">2025</span>
+            <span class="hy-line"><span class="hy-line-fill"></span></span>
+            <span class="hy-tag">KAMPUS</span>
+          </a>
+          <a href="#proj-gym" class="hero-year-row hero-stagger" style="--stagger: 0.38s"
+             data-idx="2"
+             data-accent="flutter"
+             data-kicker="03 · CROSS-PLATFORM"
+             data-preview="Flutter booking, real-time chat &amp; wallet">
+            <span class="hy-val">2024</span>
+            <span class="hy-line"><span class="hy-line-fill"></span></span>
+            <span class="hy-tag">Flutter</span>
+          </a>
+          <a href="#projects" class="hero-year-row hero-year-work hero-stagger" style="--stagger: 0.44s"
+             data-idx="3"
+             data-accent="firebase"
+             data-kicker="04 · PORTFOLIO ARCHIVE"
+             data-preview="4+ shipped mobile apps · 22+ repos">
+            <span class="hy-val">WORK</span>
+            <span class="hy-line"><span class="hy-line-fill"></span></span>
+            <span class="hy-tag">4+ Apps</span>
+          </a>
+        </div>
+
+        <div class="hero-stats hero-stagger" style="--stagger: 0.50s">
+          <div class="stat-item"><span class="stat-num" data-target="4">4+</span><span class="stat-label">Projects</span></div>
+          <div class="stat-item"><span class="stat-num" data-target="5">5+</span><span class="stat-label">Languages</span></div>
+          <div class="stat-item"><span class="stat-num" data-target="22">22+</span><span class="stat-label">Repos</span></div>
         </div>
       </div>
     </div>
@@ -2186,6 +2278,7 @@
     </div>
   </div>
 
-  <script src="main.js?v=40"></script>
+  <script src="i18n.js?v=5"></script>
+  <script src="main.js?v=49"></script>
 </body>
 </html>
